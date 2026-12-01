@@ -1,6 +1,16 @@
 <header class="navbar bg-dark" data-bs-theme="dark">
   <nav class="container" aria-label="Navegación principal">
     <a class="navbar-brand" routerLink="/">FitZone</a>
+    @if (auth.sesion(); as sesion) {
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-text d-none d-sm-inline">{{ sesion.nomUsuario }}</span>
+        <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    } @else {
+      <a class="btn btn-outline-light btn-sm" routerLink="/login">Iniciar sesión</a>
+    }
   </nav>
 </header>
 <main class="container py-4">

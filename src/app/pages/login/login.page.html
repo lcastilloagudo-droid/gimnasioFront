@@ -1,0 +1,35 @@
+<section class="mx-auto py-3" style="max-width: 24rem" aria-labelledby="titulo-login">
+  <h1 id="titulo-login" class="h2 mb-4">Iniciar sesión</h1>
+  <form [formGroup]="formulario" (ngSubmit)="entrar()">
+    <fieldset [disabled]="cargando()">
+      <div class="mb-3">
+        <label for="nomUsuario" class="form-label">Nombre de usuario</label>
+        <input
+          id="nomUsuario"
+          class="form-control"
+          formControlName="nomUsuario"
+          autocomplete="username"
+          maxlength="100"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Contraseña</label>
+        <input
+          id="password"
+          class="form-control"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      @if (error()) {
+        <p class="alert alert-danger" role="alert">{{ error() }}</p>
+      }
+      <button type="submit" class="btn btn-primary w-100">
+        {{ cargando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </fieldset>
+  </form>
+</section>
