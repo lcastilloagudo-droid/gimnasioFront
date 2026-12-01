@@ -1,0 +1,28 @@
+<h1 class="mb-4">Planes del gimnasio</h1>
+@let resultado = estado();
+@switch (resultado.tipo) {
+  @case ('cargando') {
+    <p role="status">Cargando planes…</p>
+  }
+  @case ('error') {
+    <div class="alert alert-danger" role="alert">No se han podido cargar los planes.</div>
+    <button class="btn btn-primary" type="button" (click)="cargar()">Reintentar</button>
+  }
+  @case ('listo') {
+    <ul class="row row-cols-1 row-cols-md-2 g-3 list-unstyled">
+      @for (plan of resultado.planes; track plan.id) {
+        <li class="col">
+          <article class="card h-100">
+            <div class="card-body">
+              <h2 class="h4">{{ plan.nombre }}</h2>
+              <p>{{ plan.tipo === 'BASICO' ? 'Básico' : 'Premium' }}</p>
+              <p class="mb-0">{{ plan.precioMensual | currency: 'EUR' }} al mes</p>
+            </div>
+          </article>
+        </li>
+      } @empty {
+        <li class="col">No hay planes disponibles.</li>
+      }
+    </ul>
+  }
+}
