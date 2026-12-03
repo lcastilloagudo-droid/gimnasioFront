@@ -1,0 +1,53 @@
+<h1 class="mb-4">Terminal del torno</h1>
+<div class="row g-4 align-items-start">
+  <section class="col-12 col-md-7" aria-labelledby="titulo-registro">
+    <h2 id="titulo-registro" class="h4">Registrar acceso</h2>
+    <form (submit)="$event.preventDefault(); registrar('entrada')">
+      <fieldset [disabled]="enviando()">
+        <label for="dni-torno" class="form-label">DNI del socio</label>
+        <input
+          id="dni-torno"
+          class="form-control mb-3"
+          type="text"
+          [formControl]="dni"
+          maxlength="9"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <div class="d-grid d-sm-flex gap-2">
+          <button type="submit" class="btn btn-primary">Registrar entrada</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="registrar('salida')">
+            Registrar salida
+          </button>
+        </div>
+      </fieldset>
+    </form>
+    @if (enviando()) {
+      <p class="mt-3" role="status">Registrando acceso…</p>
+    }
+    @if (aviso(); as mensaje) {
+      <p class="alert mt-3 mb-0" [class]="'alert-' + mensaje.tipo" role="status">
+        {{ mensaje.texto }}
+      </p>
+    }
+  </section>
+  <section class="col-12 col-md-5" aria-labelledby="titulo-aforo">
+    <div class="border rounded-3 p-3">
+      <h2 id="titulo-aforo" class="h4">Aforo actual</h2>
+      @if (aforo(); as ocupacion) {
+        <p class="mb-1">
+          <strong class="fs-2">{{ ocupacion.personasDentro }}</strong> de
+          {{ ocupacion.aforoMaximo }} personas
+        </p>
+      } @else if (errorAforo()) {
+        <p class="mb-2" role="status">No se pudo consultar el aforo.</p>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reintentarAforo()">
+          Reintentar
+        </button>
+      } @else {
+        <p class="mb-0" role="status">Consultando aforo…</p>
+      }
+    </div>
+  </section>
+</div>

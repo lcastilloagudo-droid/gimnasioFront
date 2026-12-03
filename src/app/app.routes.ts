@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { permitirRoles } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'planes' },
@@ -9,6 +10,11 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'torno',
+    canActivate: [permitirRoles('ADMIN', 'RECEPCION')],
+    loadComponent: () => import('./pages/torno/torno.page').then((m) => m.TornoPage),
   },
   { path: '**', redirectTo: 'planes' },
 ];
