@@ -7,6 +7,7 @@ import { catchError, finalize, merge, Observable, of, Subject, switchMap, timer 
 import { AforoResponse, MotivoDenegacion } from '../../models/acceso';
 import { AccesoService } from '../../services/acceso.service';
 import { AuthService } from '../../services/auth.service';
+import { dniValido } from '../../utils/dni';
 
 const MOTIVOS: Record<MotivoDenegacion, string> = {
   INACTIVO: 'El socio está inactivo.',
@@ -14,13 +15,6 @@ const MOTIVOS: Record<MotivoDenegacion, string> = {
   YA_DENTRO: 'El socio ya tiene una entrada abierta.',
   AFORO_COMPLETO: 'Se ha alcanzado el aforo máximo.',
 };
-
-function dniValido(dni: string): boolean {
-  return (
-    /^[0-9]{8}[A-Z]$/.test(dni) &&
-    'TRWAGMYFPDXBNJZSQVHLCKE'[Number(dni.slice(0, 8)) % 23] === dni[8]
-  );
-}
 
 @Component({
   imports: [ReactiveFormsModule],

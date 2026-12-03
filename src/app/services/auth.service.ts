@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { LoginRequest, TokenResponse } from '../models/auth';
+import { LoginRequest, RegistroRequest, TokenResponse, UsuarioResponse } from '../models/auth';
 
 interface Sesion extends TokenResponse {
   expiraEn: number;
@@ -44,6 +44,10 @@ export class AuthService {
         this.activar(sesion);
       }),
     );
+  }
+
+  registrar(datos: RegistroRequest) {
+    return this.http.post<UsuarioResponse>(`${environment.apiBaseUrl}/auth/registro`, datos);
   }
 
   cerrarSesion(): void {

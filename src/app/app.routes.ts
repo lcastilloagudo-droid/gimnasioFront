@@ -21,5 +21,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/actividades/actividades.page').then((m) => m.ActividadesPage),
   },
+  {
+    path: 'registro',
+    loadComponent: () => import('./pages/registro/registro.page').then((m) => m.RegistroPage),
+  },
   { path: '**', redirectTo: 'planes' },
 ];

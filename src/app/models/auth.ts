@@ -12,3 +12,15 @@ export interface TokenResponse {
   nomUsuario: string;
   rol: Rol;
 }
+
+export interface RegistroRequest extends LoginRequest {
+  dni: string;
+  codigoVinculacion: string;
+}
+
+export interface UsuarioResponse {
+  id: number;
+  nomUsuario: string;
+  idSocio: number;
+  rol: Rol;
+}

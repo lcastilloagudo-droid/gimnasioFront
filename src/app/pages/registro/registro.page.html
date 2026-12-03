@@ -1,0 +1,72 @@
+<section class="mx-auto py-3" style="max-width: 24rem" aria-labelledby="titulo-registro">
+  <h1 id="titulo-registro" class="h2 mb-3">Crear cuenta de socio</h1>
+  @if (usuarioCreado(); as usuario) {
+    <p class="alert alert-success" role="status">
+      Cuenta creada para <strong>{{ usuario }}</strong>.
+    </p>
+    <a class="btn btn-primary" routerLink="/login">Iniciar sesión</a>
+  } @else {
+    <p class="mb-4">Necesitas el código de vinculación que te entregaron en recepción.</p>
+    <form [formGroup]="formulario" (ngSubmit)="registrar()">
+      <fieldset [disabled]="cargando()">
+        <div class="mb-3">
+          <label for="registro-dni" class="form-label">DNI</label>
+          <input
+            id="registro-dni"
+            class="form-control"
+            formControlName="dni"
+            maxlength="9"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="registro-codigo" class="form-label">Código de vinculación</label>
+          <input
+            id="registro-codigo"
+            class="form-control"
+            type="password"
+            formControlName="codigoVinculacion"
+            maxlength="1024"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="registro-usuario" class="form-label">Nombre de usuario</label>
+          <input
+            id="registro-usuario"
+            class="form-control"
+            formControlName="nomUsuario"
+            maxlength="100"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label for="registro-password" class="form-label">Contraseña</label>
+          <input
+            id="registro-password"
+            class="form-control"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            aria-describedby="ayuda-password"
+            minlength="8"
+            maxlength="72"
+            required
+          />
+          <small id="ayuda-password" class="form-text">Usa al menos 8 caracteres.</small>
+        </div>
+        @if (error()) {
+          <p class="alert alert-danger" role="alert">{{ error() }}</p>
+        }
+        <button type="submit" class="btn btn-primary w-100">
+          {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+        </button>
+      </fieldset>
+    </form>
+    <p class="mt-4 mb-0"><a routerLink="/login">Volver a iniciar sesión</a></p>
+  }
+</section>
