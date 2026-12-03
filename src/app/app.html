@@ -1,6 +1,9 @@
 <header class="navbar bg-dark" data-bs-theme="dark">
   <nav class="container" aria-label="Navegación principal">
-    <a class="navbar-brand" routerLink="/">FitZone</a>
+    <div class="d-flex align-items-center gap-2">
+      <a class="navbar-brand" routerLink="/">FitZone</a>
+      <a class="nav-link text-light" routerLink="/actividades">Actividades</a>
+    </div>
     @if (auth.sesion(); as sesion) {
       <div class="d-flex align-items-center gap-2">
         @if (sesion.rol === 'ADMIN' || sesion.rol === 'RECEPCION') {
