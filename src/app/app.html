@@ -8,6 +8,7 @@
       <div class="d-flex align-items-center gap-2">
         @if (sesion.rol === 'ADMIN' || sesion.rol === 'RECEPCION') {
           <a class="nav-link text-light" routerLink="/torno">Torno</a>
+          <a class="nav-link text-light" routerLink="/socios">Socios</a>
         }
         <span class="navbar-text d-none d-sm-inline">{{ sesion.nomUsuario }}</span>
         <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">

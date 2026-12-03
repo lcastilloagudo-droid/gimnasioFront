@@ -25,5 +25,10 @@ export const routes: Routes = [
     path: 'registro',
     loadComponent: () => import('./pages/registro/registro.page').then((m) => m.RegistroPage),
   },
+  {
+    path: 'socios',
+    canActivate: [permitirRoles('ADMIN', 'RECEPCION')],
+    loadComponent: () => import('./pages/socios/socios.page').then((m) => m.SociosPage),
+  },
   { path: '**', redirectTo: 'planes' },
 ];

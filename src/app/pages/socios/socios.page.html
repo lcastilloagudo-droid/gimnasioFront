@@ -1,0 +1,122 @@
+<h1 class="mb-4">Socios</h1>
+<form class="mb-4" (submit)="$event.preventDefault(); buscar(texto.value)">
+  <fieldset [disabled]="emitiendo()">
+    <label for="buscar-socio" class="form-label">Nombre o DNI</label>
+    <div class="d-flex flex-wrap gap-2">
+      <input #texto id="buscar-socio" class="form-control w-auto" type="search" />
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </div>
+  </fieldset>
+</form>
+
+@if (seleccionado(); as socio) {
+  <section
+    #panelVinculacion
+    tabindex="-1"
+    class="border rounded-3 p-3 mb-4"
+    aria-labelledby="titulo-vinculacion"
+  >
+    <h2 id="titulo-vinculacion" class="h5">Código para {{ socio.nombre }} {{ socio.apellidos }}</h2>
+    @if (codigo(); as datos) {
+      <p class="mb-2">Entrégalo por un canal privado. Caduca en {{ datos.minutos }} minutos.</p>
+      <label for="codigo-socio" class="form-label">Código de vinculación</label>
+      <textarea
+        id="codigo-socio"
+        class="form-control mb-2"
+        rows="3"
+        [value]="datos.valor"
+        readonly
+      ></textarea>
+      <button class="btn btn-primary btn-sm me-2" type="button" (click)="copiar()">
+        Copiar código
+      </button>
+      @if (avisoCopia()) {
+        <span class="me-2" role="status">{{ avisoCopia() }}</span>
+      }
+    } @else {
+      <p class="mb-2">Comprueba la identidad del socio antes de emitir el código.</p>
+      @if (errorCodigo()) {
+        <p class="alert alert-danger" role="alert">{{ errorCodigo() }}</p>
+      }
+      <button
+        class="btn btn-primary btn-sm me-2"
+        type="button"
+        [disabled]="emitiendo()"
+        (click)="emitir()"
+      >
+        {{ emitiendo() ? 'Emitiendo…' : 'Identidad verificada · Emitir código' }}
+      </button>
+    }
+    <button
+      class="btn btn-outline-secondary btn-sm"
+      type="button"
+      [disabled]="emitiendo()"
+      (click)="cerrarVinculacion()"
+    >
+      Cerrar
+    </button>
+  </section>
+}
+
+@let resultados = estado();
+@switch (resultados.tipo) {
+  @case ('cargando') {
+    <p role="status">Cargando socios…</p>
+  }
+  @case ('error') {
+    <p class="alert alert-danger" role="alert">No se han podido cargar los socios.</p>
+    <button class="btn btn-outline-secondary" type="button" (click)="cargarPagina()">
+      Reintentar
+    </button>
+  }
+  @case ('listo') {
+    @let pagina = resultados.pagina;
+    @if (pagina.content.length) {
+      <ul class="list-unstyled mb-3">
+        @for (socio of pagina.content; track socio.id) {
+          <li class="d-md-flex align-items-center gap-3 border-top py-3">
+            <div class="flex-grow-1">
+              <h2 class="h6 mb-1">{{ socio.nombre }} {{ socio.apellidos }}</h2>
+              <p class="text-body-secondary mb-0">
+                {{ socio.dni }} · {{ socio.plan?.nombre ?? 'Sin plan' }} ·
+                {{ socio.activo ? 'Activo' : 'Inactivo' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm mt-2 mt-md-0"
+              [disabled]="emitiendo()"
+              [attr.aria-label]="'Vincular cuenta de ' + socio.nombre + ' ' + socio.apellidos"
+              (click)="seleccionar(socio)"
+            >
+              Vincular cuenta
+            </button>
+          </li>
+        }
+      </ul>
+      @if (pagina.totalPages > 1) {
+        <nav class="d-flex align-items-center flex-wrap gap-2" aria-label="Paginación de socios">
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [disabled]="pagina.number === 0 || emitiendo()"
+            (click)="cargarPagina(pagina.number - 1)"
+          >
+            Anterior
+          </button>
+          <span>Página {{ pagina.number + 1 }} de {{ pagina.totalPages }}</span>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [disabled]="pagina.number + 1 >= pagina.totalPages || emitiendo()"
+            (click)="cargarPagina(pagina.number + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    } @else {
+      <p>No se encontraron socios.</p>
+    }
+  }
+}

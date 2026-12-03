@@ -1,0 +1,20 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
+import { PaginaSocios, VinculacionResponse } from '../models/socio';
+
+@Injectable({ providedIn: 'root' })
+export class SocioService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiBaseUrl}/socios`;
+
+  listar(texto: string, page: number) {
+    return this.http.get<PaginaSocios>(this.url, {
+      params: { page, size: 10, ...(texto ? { texto } : {}) },
+    });
+  }
+
+  emitirCodigo(idSocio: number) {
+    return this.http.post<VinculacionResponse>(`${this.url}/${idSocio}/vinculacion`, null);
+  }
+}

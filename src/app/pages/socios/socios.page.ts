@@ -1,0 +1,134 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { PaginaSocios, Socio } from '../../models/socio';
+import { AuthService } from '../../services/auth.service';
+import { SocioService } from '../../services/socio.service';
+
+type Consulta = { texto: string; page: number };
+type EstadoSocios =
+  { tipo: 'cargando' } | { tipo: 'error' } | { tipo: 'listo'; pagina: PaginaSocios };
+
+@Component({
+  templateUrl: './socios.page.html',
+})
+export class SociosPage {
+  private readonly servicio = inject(SocioService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panelVinculacion');
+  private readonly consultas = new Subject<Consulta>();
+  private consulta: Consulta = { texto: '', page: 0 };
+  private caducidad?: ReturnType<typeof setTimeout>;
+  protected readonly estado = signal<EstadoSocios>({ tipo: 'cargando' });
+  protected readonly seleccionado = signal<Socio | null>(null);
+  protected readonly emitiendo = signal(false);
+  protected readonly codigo = signal<{ valor: string; minutos: number } | null>(null);
+  protected readonly errorCodigo = signal('');
+  protected readonly avisoCopia = signal('');
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.caducidad));
+    effect(() => {
+      if (!this.auth.sesion()) void this.router.navigateByUrl('/login');
+    });
+    this.consultas
+      .pipe(
+        startWith(this.consulta),
+        switchMap(({ texto, page }) => {
+          this.estado.set({ tipo: 'cargando' });
+          return this.servicio.listar(texto, page).pipe(
+            map((pagina): EstadoSocios => ({ tipo: 'listo', pagina })),
+            catchError(() => of<EstadoSocios>({ tipo: 'error' })),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((estado) => this.estado.set(estado));
+  }
+
+  protected buscar(texto: string): void {
+    this.consulta = { texto: texto.trim(), page: 0 };
+    this.cargarPagina(0);
+  }
+
+  protected cargarPagina(page = this.consulta.page): void {
+    if (this.emitiendo()) return;
+    this.cerrarVinculacion();
+    this.consulta = { ...this.consulta, page };
+    this.consultas.next(this.consulta);
+  }
+
+  protected seleccionar(socio: Socio): void {
+    if (this.emitiendo()) return;
+    this.cerrarVinculacion();
+    this.seleccionado.set(socio);
+    afterNextRender(() => this.panel()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected cerrarVinculacion(): void {
+    clearTimeout(this.caducidad);
+    this.seleccionado.set(null);
+    this.codigo.set(null);
+    this.errorCodigo.set('');
+    this.avisoCopia.set('');
+  }
+
+  protected emitir(): void {
+    const socio = this.seleccionado();
+    if (!socio || this.emitiendo() || this.codigo()) return;
+
+    this.errorCodigo.set('');
+    this.emitiendo.set(true);
+    this.servicio
+      .emitirCodigo(socio.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.emitiendo.set(false)),
+      )
+      .subscribe({
+        next: (respuesta) => {
+          this.codigo.set({
+            valor: respuesta.codigoVinculacion,
+            minutos: Math.ceil(respuesta.expiraEnSegundos / 60),
+          });
+          this.caducidad = setTimeout(() => {
+            this.codigo.set(null);
+            this.avisoCopia.set('');
+            this.errorCodigo.set('El código ha caducado. Puedes emitir uno nuevo.');
+          }, respuesta.expiraEnSegundos * 1000);
+        },
+        error: (error: unknown) => {
+          const detalle = error instanceof HttpErrorResponse ? error.error?.detail : null;
+          this.errorCodigo.set(
+            typeof detalle === 'string' ? detalle : 'No se pudo emitir el código.',
+          );
+        },
+      });
+  }
+
+  protected async copiar(): Promise<void> {
+    const codigo = this.codigo();
+    if (!codigo) return;
+    try {
+      await navigator.clipboard.writeText(codigo.valor);
+      if (this.codigo() === codigo) this.avisoCopia.set('Código copiado.');
+    } catch {
+      if (this.codigo() === codigo) this.avisoCopia.set('Selecciona el código para copiarlo.');
+    }
+  }
+}

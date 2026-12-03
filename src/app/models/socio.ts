@@ -1,0 +1,26 @@
+import { Plan } from './plan';
+
+export interface Socio {
+  id: number;
+  dni: string;
+  nombre: string;
+  apellidos: string;
+  email: string;
+  telefono: string | null;
+  fechaAlta: string;
+  activo: boolean;
+  matricula: string | null;
+  plan: Plan | null;
+}
+
+export interface PaginaSocios {
+  content: Socio[];
+  number: number;
+  totalPages: number;
+  totalElements: number;
+}
+
+export interface VinculacionResponse {
+  codigoVinculacion: string;
+  expiraEnSegundos: number;
+}
