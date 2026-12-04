@@ -1,0 +1,111 @@
+<a routerLink="/socios" class="d-inline-block mb-3">Volver a socios</a>
+<h1 class="mb-4">Alta de socio</h1>
+
+@if (creado(); as socio) {
+  <p class="alert alert-success" role="status">
+    {{ socio.nombre }} {{ socio.apellidos }} se ha dado de alta. Estado:
+    {{ socio.activo ? 'activo' : 'inactivo' }}.
+  </p>
+  <a class="btn btn-primary" routerLink="/socios">Ver listado</a>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="col-lg-8">
+    <fieldset [disabled]="guardando()">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-nombre">Nombre</label>
+          <input
+            id="alta-nombre"
+            class="form-control"
+            formControlName="nombre"
+            maxlength="100"
+            required
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-apellidos">Apellidos</label>
+          <input
+            id="alta-apellidos"
+            class="form-control"
+            formControlName="apellidos"
+            maxlength="150"
+            required
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-dni">DNI</label>
+          <input
+            id="alta-dni"
+            class="form-control"
+            formControlName="dni"
+            maxlength="9"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-email">Correo electrónico</label>
+          <input
+            id="alta-email"
+            class="form-control"
+            type="email"
+            formControlName="email"
+            maxlength="255"
+            required
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-telefono">Teléfono (opcional)</label>
+          <input
+            id="alta-telefono"
+            class="form-control"
+            type="tel"
+            formControlName="telefono"
+            maxlength="20"
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-matricula">Matrícula (opcional)</label>
+          <input
+            id="alta-matricula"
+            class="form-control"
+            formControlName="matricula"
+            maxlength="7"
+            spellcheck="false"
+          />
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="alta-plan">Plan (opcional)</label>
+          <select
+            id="alta-plan"
+            class="form-select"
+            formControlName="idPlan"
+            aria-describedby="ayuda-alta-plan"
+          >
+            <option [ngValue]="null">Sin plan</option>
+            @for (plan of planes(); track plan.id) {
+              <option [ngValue]="plan.id">{{ plan.nombre }}</option>
+            }
+          </select>
+          <small id="ayuda-alta-plan" class="form-text"
+            >El socio quedará inactivo si se da de alta sin plan.</small
+          >
+          @if (cargandoPlanes()) {
+            <p class="mb-0 mt-2" role="status">Cargando planes…</p>
+          }
+          @if (errorPlanes()) {
+            <p class="mb-1 mt-2" role="status">No se han podido cargar los planes.</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cargarPlanes()">
+              Reintentar
+            </button>
+          }
+        </div>
+      </div>
+      @if (error()) {
+        <p class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</p>
+      }
+      <button class="btn btn-primary mt-4" type="submit" [disabled]="cargandoPlanes()">
+        {{ guardando() ? 'Guardando…' : 'Dar de alta' }}
+      </button>
+    </fieldset>
+  </form>
+}

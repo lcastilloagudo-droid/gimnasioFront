@@ -30,5 +30,10 @@ export const routes: Routes = [
     canActivate: [permitirRoles('ADMIN', 'RECEPCION')],
     loadComponent: () => import('./pages/socios/socios.page').then((m) => m.SociosPage),
   },
+  {
+    path: 'socios/nuevo',
+    canActivate: [permitirRoles('ADMIN', 'RECEPCION')],
+    loadComponent: () => import('./pages/socio-alta/socio-alta.page').then((m) => m.SocioAltaPage),
+  },
   { path: '**', redirectTo: 'planes' },
 ];

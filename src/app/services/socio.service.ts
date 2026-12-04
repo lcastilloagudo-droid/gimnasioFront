@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { PaginaSocios, VinculacionResponse } from '../models/socio';
+import { AltaSocioRequest, PaginaSocios, Socio, VinculacionResponse } from '../models/socio';
 
 @Injectable({ providedIn: 'root' })
 export class SocioService {
@@ -12,6 +12,10 @@ export class SocioService {
     return this.http.get<PaginaSocios>(this.url, {
       params: { page, size: 10, ...(texto ? { texto } : {}) },
     });
+  }
+
+  crear(datos: AltaSocioRequest) {
+    return this.http.post<Socio>(this.url, datos);
   }
 
   emitirCodigo(idSocio: number) {

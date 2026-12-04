@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { PaginaSocios, Socio } from '../../models/socio';
 import { AuthService } from '../../services/auth.service';
@@ -22,6 +22,7 @@ type EstadoSocios =
   { tipo: 'cargando' } | { tipo: 'error' } | { tipo: 'listo'; pagina: PaginaSocios };
 
 @Component({
+  imports: [RouterLink],
   templateUrl: './socios.page.html',
 })
 export class SociosPage {

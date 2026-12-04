@@ -1,4 +1,7 @@
-<h1 class="mb-4">Socios</h1>
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+  <h1 class="mb-0">Socios</h1>
+  <a class="btn btn-primary" routerLink="/socios/nuevo">Dar de alta</a>
+</div>
 <form class="mb-4" (submit)="$event.preventDefault(); buscar(texto.value)">
   <fieldset [disabled]="emitiendo()">
     <label for="buscar-socio" class="form-label">Nombre o DNI</label>

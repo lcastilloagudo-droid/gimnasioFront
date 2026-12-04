@@ -24,3 +24,13 @@ export interface VinculacionResponse {
   codigoVinculacion: string;
   expiraEnSegundos: number;
 }
+
+export interface AltaSocioRequest {
+  dni: string;
+  nombre: string;
+  apellidos: string;
+  email: string;
+  telefono: string | null;
+  matricula: string | null;
+  idPlan: number | null;
+}
