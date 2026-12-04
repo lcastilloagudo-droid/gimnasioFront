@@ -34,3 +34,8 @@ export interface AltaSocioRequest {
   matricula: string | null;
   idPlan: number | null;
 }
+
+export type ActualizarSocioRequest = Pick<
+  AltaSocioRequest,
+  'email' | 'telefono' | 'matricula' | 'idPlan'
+>;

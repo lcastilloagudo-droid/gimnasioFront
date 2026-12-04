@@ -1,0 +1,77 @@
+<a routerLink="/socios" class="d-inline-block mb-3">Volver a socios</a>
+<h1 class="mb-4">Editar socio</h1>
+@if (cargando()) {
+  <p role="status">Cargando ficha y planes…</p>
+} @else if (errorCarga()) {
+  <p class="alert alert-danger" role="alert">{{ errorCarga() }}</p>
+  <button class="btn btn-outline-secondary" type="button" (click)="cargar()">Reintentar</button>
+} @else if (socio(); as ficha) {
+  <h2 class="h5 mb-1">{{ ficha.nombre }} {{ ficha.apellidos }}</h2>
+  <p class="text-body-secondary mb-4">
+    {{ ficha.dni }} · {{ ficha.activo ? 'Activo' : 'Inactivo' }}
+  </p>
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="col-lg-8">
+    <fieldset [disabled]="guardando()">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label for="editar-email" class="form-label">Correo electrónico</label>
+          <input
+            id="editar-email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            maxlength="255"
+            required
+          />
+        </div>
+        <div class="col-sm-6">
+          <label for="editar-telefono" class="form-label">Teléfono (opcional)</label>
+          <input
+            id="editar-telefono"
+            type="tel"
+            class="form-control"
+            formControlName="telefono"
+            maxlength="20"
+          />
+        </div>
+        <div class="col-sm-6">
+          <label for="editar-matricula" class="form-label">Matrícula (opcional)</label>
+          <input
+            id="editar-matricula"
+            class="form-control"
+            formControlName="matricula"
+            maxlength="7"
+            spellcheck="false"
+          />
+        </div>
+        <div class="col-sm-6">
+          <label for="editar-plan" class="form-label">Plan</label>
+          <select
+            id="editar-plan"
+            class="form-select"
+            formControlName="idPlan"
+            aria-describedby="ayuda-editar-plan"
+          >
+            <option [ngValue]="null" [disabled]="ficha.activo">Sin plan</option>
+            @for (plan of planes(); track plan.id) {
+              <option [ngValue]="plan.id">{{ plan.nombre }}</option>
+            }
+          </select>
+          <small id="ayuda-editar-plan" class="form-text"
+            >Un cambio de plan se aplica a las próximas cuotas.</small
+          >
+        </div>
+      </div>
+      @if (error()) {
+        <p class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</p>
+      }
+      @if (guardado()) {
+        <p class="alert alert-success mt-3 mb-0" role="status">Cambios guardados.</p>
+      }
+      <button type="submit" class="btn btn-primary mt-4" [disabled]="formulario.pristine">
+        {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </fieldset>
+  </form>
+}

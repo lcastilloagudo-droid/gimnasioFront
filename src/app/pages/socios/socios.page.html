@@ -85,6 +85,12 @@
                 {{ socio.activo ? 'Activo' : 'Inactivo' }}
               </p>
             </div>
+            <a
+              class="btn btn-outline-primary btn-sm mt-2 mt-md-0"
+              [routerLink]="['/socios', socio.id, 'editar']"
+              [attr.aria-label]="'Editar a ' + socio.nombre + ' ' + socio.apellidos"
+              >Editar</a
+            >
             <button
               type="button"
               class="btn btn-outline-secondary btn-sm mt-2 mt-md-0"

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -16,27 +16,43 @@ export class RegistroPage {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly cargando = signal(false);
   protected readonly error = signal('');
+  protected readonly validarCampos = signal(false);
   protected readonly usuarioCreado = signal<string | null>(null);
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
-    dni: ['', Validators.required],
+    dni: [
+      '',
+      (campo: AbstractControl<string>) => {
+        const dni = String(campo.value).trim().toUpperCase();
+        if (!/^[0-9]{8}[A-Z]$/.test(dni)) return { formato: true };
+        return dniValido(dni) ? null : { letra: true };
+      },
+    ],
     nomUsuario: ['', [Validators.required, Validators.maxLength(100)]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
-    codigoVinculacion: ['', [Validators.required, Validators.maxLength(1024)]],
+    codigoVinculacion: [
+      '',
+      [
+        (campo: AbstractControl<string>) =>
+          String(campo.value).trim() ? null : { required: true },
+        Validators.maxLength(1024),
+      ],
+    ],
   });
 
   protected registrar(): void {
     if (this.cargando()) return;
 
+    this.validarCampos.set(true);
+    this.error.set('');
     const valores = this.formulario.getRawValue();
     const dni = valores.dni.trim().toUpperCase();
     const nomUsuario = valores.nomUsuario.trim();
     const codigoVinculacion = valores.codigoVinculacion.trim();
-    if (!dniValido(dni)) {
-      this.error.set('Introduce un DNI válido, con ocho cifras y su letra.');
-      return;
-    }
-    if (!nomUsuario || !codigoVinculacion) {
-      this.error.set('Introduce tu nombre de usuario y el código de vinculación.');
+    const { dni: campoDni, codigoVinculacion: campoCodigo } = this.formulario.controls;
+    if (campoDni.invalid || campoCodigo.invalid) return;
+
+    if (!nomUsuario) {
+      this.error.set('Introduce tu nombre de usuario.');
       return;
     }
     if (
@@ -48,11 +64,10 @@ export class RegistroPage {
       return;
     }
     if (this.formulario.invalid) {
-      this.error.set('Revisa la longitud del nombre de usuario y del código de vinculación.');
+      this.error.set('El nombre de usuario debe tener como máximo 100 caracteres.');
       return;
     }
 
-    this.error.set('');
     this.cargando.set(true);
     this.auth
       .registrar({ dni, nomUsuario, codigoVinculacion, password: valores.password })

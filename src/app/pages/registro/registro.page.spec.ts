@@ -6,6 +6,37 @@ import { environment } from '../../../environments/environment';
 import { RegistroPage } from './registro.page';
 
 describe('RegistroPage', () => {
+  it('avisa de la letra incorrecta y del código vacío en el mismo envío', () => {
+    TestBed.configureTestingModule({
+      imports: [RegistroPage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(RegistroPage);
+    fixture.detectChanges();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const dni = pantalla.querySelector<HTMLInputElement>('#registro-dni')!;
+    dni.value = '12345678m';
+    dni.dispatchEvent(new Event('input'));
+    pantalla.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+
+    expect(pantalla.querySelector('#error-registro-dni')?.textContent).toContain(
+      'La letra de control no coincide',
+    );
+    expect(pantalla.querySelector('#error-registro-codigo')?.textContent).toContain(
+      'Introduce el código de vinculación',
+    );
+    http.expectNone(`${environment.apiBaseUrl}/auth/registro`);
+
+    dni.value = '12345678z';
+    dni.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(pantalla.querySelector('#error-registro-dni')).toBeNull();
+    expect(pantalla.querySelector('#error-registro-codigo')).not.toBeNull();
+    http.verify();
+  });
+
   it('envía el código al backend y permite volver al login tras crear la cuenta', () => {
     TestBed.configureTestingModule({
       imports: [RegistroPage],

@@ -19,7 +19,22 @@
             autocomplete="off"
             spellcheck="false"
             required
+            [class.is-invalid]="validarCampos() && formulario.controls.dni.invalid"
+            [attr.aria-invalid]="validarCampos() && formulario.controls.dni.invalid ? 'true' : null"
+            [attr.aria-describedby]="
+              validarCampos() && formulario.controls.dni.invalid ? 'error-registro-dni' : null
+            "
           />
+          @if (validarCampos() && formulario.controls.dni.invalid) {
+            <p id="error-registro-dni" class="invalid-feedback" role="alert">
+              @if (formulario.controls.dni.hasError('letra')) {
+                La letra de control no coincide con los ocho números del DNI. Revisa el DNI
+                completo.
+              } @else {
+                Introduce ocho cifras seguidas de la letra de control del DNI.
+              }
+            </p>
+          }
         </div>
         <div class="mb-3">
           <label for="registro-codigo" class="form-label">Código de vinculación</label>
@@ -31,7 +46,26 @@
             maxlength="1024"
             autocomplete="off"
             required
+            [class.is-invalid]="validarCampos() && formulario.controls.codigoVinculacion.invalid"
+            [attr.aria-invalid]="
+              validarCampos() && formulario.controls.codigoVinculacion.invalid ? 'true' : null
+            "
+            [attr.aria-describedby]="
+              validarCampos() && formulario.controls.codigoVinculacion.invalid
+                ? 'error-registro-codigo'
+                : null
+            "
           />
+          @if (validarCampos() && formulario.controls.codigoVinculacion.invalid) {
+            <p id="error-registro-codigo" class="invalid-feedback" role="alert">
+              @if (formulario.controls.codigoVinculacion.hasError('required')) {
+                Introduce el código de vinculación que te entregaron en recepción.
+              } @else {
+                El código de vinculación es demasiado largo. Revisa el código entregado en
+                recepción.
+              }
+            </p>
+          }
         </div>
         <div class="mb-3">
           <label for="registro-usuario" class="form-label">Nombre de usuario</label>

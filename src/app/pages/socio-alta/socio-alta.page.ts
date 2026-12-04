@@ -10,6 +10,7 @@ import { AuthService } from '../../services/auth.service';
 import { PlanService } from '../../services/plan.service';
 import { SocioService } from '../../services/socio.service';
 import { dniValido } from '../../utils/dni';
+import { correoConDominio, mensajeCorreo } from '../../utils/correo';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -27,7 +28,15 @@ export class SocioAltaPage {
     dni: ['', Validators.required],
     nombre: ['', [Validators.required, Validators.maxLength(100)]],
     apellidos: ['', [Validators.required, Validators.maxLength(150)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(correoConDominio),
+        Validators.maxLength(255),
+      ],
+    ],
     telefono: ['', Validators.maxLength(20)],
     matricula: [''],
     idPlan: this.fb.control<number | null>(null),
@@ -72,6 +81,10 @@ export class SocioAltaPage {
     const matricula = valores.matricula.trim().toUpperCase();
     if (!dniValido(dni)) {
       this.error.set('Introduce un DNI válido, con ocho cifras y su letra.');
+      return;
+    }
+    if (this.formulario.controls.email.invalid) {
+      this.error.set(mensajeCorreo);
       return;
     }
     if (this.formulario.invalid || !nombre || !apellidos || !email) {

@@ -30,13 +30,22 @@ describe('SocioAltaPage', () => {
       dni: '12345678z',
       nombre: 'Ana',
       apellidos: 'Pérez',
-      email: 'ana@ejemplo.test',
+      email: 'lucas@asd',
+      telefono: '61178237',
     })) {
       const input = pantalla.querySelector<HTMLInputElement>(`#alta-${campo}`)!;
       input.value = valor;
       input.dispatchEvent(new Event('input'));
     }
 
+    pantalla.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(pantalla.textContent).toContain('Introduce un correo con un dominio completo');
+    http.expectNone(`${base}/socios`);
+
+    const email = pantalla.querySelector<HTMLInputElement>('#alta-email')!;
+    email.value = 'ana@ejemplo.test';
+    email.dispatchEvent(new Event('input'));
     pantalla.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     const peticion = http.expectOne(`${base}/socios`);
     expect(peticion.request.method).toBe('POST');
@@ -45,7 +54,7 @@ describe('SocioAltaPage', () => {
       nombre: 'Ana',
       apellidos: 'Pérez',
       email: 'ana@ejemplo.test',
-      telefono: null,
+      telefono: '61178237',
       matricula: null,
       idPlan: null,
     });
