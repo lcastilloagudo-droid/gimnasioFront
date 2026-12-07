@@ -1,3 +1,23 @@
+import { Plan } from './plan';
+
+export interface Cuota {
+  id: number;
+  idSocio: number;
+  plan: Plan | null;
+  mes: number;
+  anio: number;
+  importe: number;
+  estado: 'PENDIENTE' | 'PAGADA';
+  fechaPago: string | null;
+}
+
+export interface PaginaCuotas {
+  content: Cuota[];
+  number: number;
+  totalPages: number;
+  totalElements: number;
+}
+
 export interface PeriodoCuotas {
   mes: number;
   anio: number;

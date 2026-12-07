@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginRequest, RegistroRequest, TokenResponse, UsuarioResponse } from '../models/auth';
@@ -16,6 +16,10 @@ export class AuthService {
   private readonly sesionActual = signal<Sesion | null>(null);
   private temporizador?: ReturnType<typeof setTimeout>;
   readonly sesion = this.sesionActual.asReadonly();
+  readonly idSocio = computed(() => {
+    const sesion = this.sesion();
+    return sesion?.rol === 'SOCIO' && idSocioValido(sesion.idSocio) ? sesion.idSocio : null;
+  });
 
   constructor() {
     const guardada = sessionStorage.getItem(CLAVE_SESION);
@@ -23,7 +27,12 @@ export class AuthService {
 
     try {
       const sesion = JSON.parse(guardada) as Sesion | null;
-      if (sesion?.token && Number.isFinite(sesion.expiraEn) && sesion.expiraEn > Date.now()) {
+      if (
+        sesion?.token &&
+        Number.isFinite(sesion.expiraEn) &&
+        sesion.expiraEn > Date.now() &&
+        (sesion.rol !== 'SOCIO' || idSocioValido(sesion.idSocio))
+      ) {
         this.activar(sesion);
         return;
       }
@@ -61,4 +70,8 @@ export class AuthService {
     this.sesionActual.set(sesion);
     this.temporizador = setTimeout(() => this.cerrarSesion(), sesion.expiraEn - Date.now());
   }
+}
+
+function idSocioValido(id: unknown): id is number {
+  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0;
 }

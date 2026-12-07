@@ -11,6 +11,10 @@
           <a class="nav-link text-light" routerLink="/socios">Socios</a>
           <a class="nav-link text-light" routerLink="/cuotas">Cuotas</a>
         }
+        @if (sesion.rol === 'SOCIO') {
+          <a class="nav-link text-light" routerLink="/mi-ficha">Mi ficha</a>
+          <a class="nav-link text-light" routerLink="/mis-cuotas">Mis cuotas</a>
+        }
         <span class="navbar-text d-none d-sm-inline">{{ sesion.nomUsuario }}</span>
         <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">
           Cerrar sesión

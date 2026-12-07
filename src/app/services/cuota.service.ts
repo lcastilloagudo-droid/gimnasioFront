@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { PagoCuotaRequest, PeriodoCuotas, SocioMoroso } from '../models/cuota';
+import { PaginaCuotas, PagoCuotaRequest, PeriodoCuotas, SocioMoroso } from '../models/cuota';
 
 @Injectable({ providedIn: 'root' })
 export class CuotaService {
@@ -14,5 +14,11 @@ export class CuotaService {
 
   pagar(datos: PagoCuotaRequest) {
     return this.http.post<unknown>(`${this.url}/pagar`, datos);
+  }
+
+  historial(idSocio: number, page: number) {
+    return this.http.get<PaginaCuotas>(`${environment.apiBaseUrl}/socios/${idSocio}/cuotas`, {
+      params: { page, size: 10 },
+    });
   }
 }

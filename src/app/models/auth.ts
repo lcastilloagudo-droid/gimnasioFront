@@ -11,6 +11,7 @@ export interface TokenResponse {
   expiraEnSegundos: number;
   nomUsuario: string;
   rol: Rol;
+  idSocio: number | null;
 }
 
 export interface RegistroRequest extends LoginRequest {

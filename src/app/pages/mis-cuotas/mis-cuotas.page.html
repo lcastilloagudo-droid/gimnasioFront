@@ -1,0 +1,80 @@
+<h1>Mis cuotas</h1>
+@let historial = estado();
+@switch (historial.tipo) {
+  @case ('sin-sesion') {
+    <p>
+      <a routerLink="/login">Inicia sesión con tu cuenta de socio</a> para consultar tus cuotas.
+    </p>
+  }
+  @case ('cargando') {
+    <p role="status">Cargando tu historial…</p>
+  }
+  @case ('error') {
+    <p class="alert alert-danger" role="alert">No se pudo cargar el historial de cuotas.</p>
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      (click)="consultarPagina.next(historial.numero)"
+    >
+      Reintentar
+    </button>
+  }
+  @case ('listo') {
+    @let pagina = historial.pagina;
+    @if (pagina.totalElements === 0) {
+      <p>Todavía no tienes cuotas registradas.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <caption class="caption-top">
+            Historial de cuotas
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Periodo</th>
+              <th scope="col">Plan de la cuota</th>
+              <th scope="col">Importe</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Fecha de pago</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cuota of pagina.content; track cuota.id) {
+              <tr>
+                <th scope="row">{{ cuota.mes }}/{{ cuota.anio }}</th>
+                <td>{{ cuota.plan?.nombre ?? 'Sin plan' }}</td>
+                <td>{{ cuota.importe | currency: 'EUR' }}</td>
+                <td>{{ cuota.estado === 'PAGADA' ? 'Pagada' : 'Pendiente' }}</td>
+                <td>{{ cuota.fechaPago ? (cuota.fechaPago | date: 'dd/MM/yyyy') : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (pagina.totalPages > 1) {
+        <nav
+          class="d-flex align-items-center flex-wrap gap-2"
+          aria-label="Paginación del historial de cuotas"
+        >
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            [disabled]="pagina.number === 0"
+            (click)="consultarPagina.next(pagina.number - 1)"
+          >
+            Anterior
+          </button>
+          <span>Página {{ pagina.number + 1 }} de {{ pagina.totalPages }}</span>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            [disabled]="pagina.number + 1 >= pagina.totalPages"
+            (click)="consultarPagina.next(pagina.number + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ describe('AuthService', () => {
     expiraEnSegundos: 3600,
     nomUsuario: 'recepcion',
     rol: 'RECEPCION',
+    idSocio: null,
   };
 
   beforeEach(() => {

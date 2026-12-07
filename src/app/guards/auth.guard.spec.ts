@@ -45,6 +45,7 @@ describe('permitirRoles', () => {
       expiraEnSegundos: 3600,
       expiraEn,
       rol,
+      idSocio: rol === 'SOCIO' ? 12 : null,
     });
   }
 

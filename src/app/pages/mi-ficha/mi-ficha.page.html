@@ -1,0 +1,40 @@
+<h1>Mi ficha</h1>
+@let ficha = estado();
+@switch (ficha.tipo) {
+  @case ('sin-sesion') {
+    <p><a routerLink="/login">Inicia sesión con tu cuenta de socio</a> para consultar tu ficha.</p>
+  }
+  @case ('cargando') {
+    <p role="status">Cargando tu ficha…</p>
+  }
+  @case ('error') {
+    <p class="alert alert-danger" role="alert">No se pudo cargar tu ficha.</p>
+    <button type="button" class="btn btn-outline-primary" (click)="recargar.next()">
+      Reintentar
+    </button>
+  }
+  @case ('listo') {
+    <section class="card" aria-labelledby="nombre-socio">
+      <div class="card-body">
+        <h2 id="nombre-socio" class="h4">{{ ficha.socio.nombre }} {{ ficha.socio.apellidos }}</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">DNI</dt>
+          <dd class="col-sm-8">{{ ficha.socio.dni }}</dd>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8 text-break">{{ ficha.socio.email }}</dd>
+          <dt class="col-sm-4">Teléfono</dt>
+          <dd class="col-sm-8">{{ ficha.socio.telefono ?? 'Sin teléfono' }}</dd>
+          <dt class="col-sm-4">Matrícula</dt>
+          <dd class="col-sm-8">{{ ficha.socio.matricula ?? 'Sin matrícula' }}</dd>
+          <dt class="col-sm-4">Fecha de alta</dt>
+          <dd class="col-sm-8">{{ ficha.socio.fechaAlta | date: 'dd/MM/yyyy' }}</dd>
+          <dt class="col-sm-4">Estado</dt>
+          <dd class="col-sm-8">{{ ficha.socio.activo ? 'Activo' : 'Inactivo' }}</dd>
+          <dt class="col-sm-4">Plan</dt>
+          <dd class="col-sm-8">{{ ficha.socio.plan?.nombre ?? 'Sin plan' }}</dd>
+        </dl>
+        <a routerLink="/mis-cuotas" class="btn btn-outline-primary mt-3">Ver mis cuotas</a>
+      </div>
+    </section>
+  }
+}
