@@ -1,0 +1,100 @@
+<h1>Cuotas pendientes</h1>
+<form class="row g-3 align-items-start mb-4" [formGroup]="formulario" (ngSubmit)="buscar()">
+  <fieldset class="row g-3 m-0 align-items-start" [disabled]="cobroEnCurso() !== null">
+    <legend class="visually-hidden">Periodo de consulta</legend>
+    <div class="col-7 col-sm-auto">
+      <label class="form-label" for="cuotas-mes">Mes</label>
+      <select id="cuotas-mes" class="form-select" formControlName="mes">
+        @for (mes of meses; track mes.numero) {
+          <option [ngValue]="mes.numero">{{ mes.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-5 col-sm-auto">
+      <label class="form-label" for="cuotas-anio">Año</label>
+      <input
+        id="cuotas-anio"
+        class="form-control"
+        type="number"
+        min="2000"
+        max="2100"
+        formControlName="anio"
+        [class.is-invalid]="formulario.controls.anio.touched && formulario.controls.anio.invalid"
+        aria-describedby="cuotas-error-anio"
+      />
+      @if (formulario.controls.anio.touched && formulario.controls.anio.invalid) {
+        <div id="cuotas-error-anio" class="invalid-feedback">
+          Introduce un año entre 2000 y 2100.
+        </div>
+      }
+    </div>
+    <div class="col-12 col-sm-auto align-self-sm-end">
+      <button type="submit" class="btn btn-primary">Consultar pendientes</button>
+    </div>
+  </fieldset>
+</form>
+
+@if (aviso(); as mensaje) {
+  <p class="alert" [class]="mensaje.error ? 'alert-danger' : 'alert-success'" role="status">
+    {{ mensaje.texto }}
+  </p>
+}
+
+@switch (estado().tipo) {
+  @case ('cargando') {
+    <p role="status">Cargando cuotas pendientes…</p>
+  }
+  @case ('error') {
+    <p class="alert alert-danger" role="alert">No se pudieron cargar las cuotas pendientes.</p>
+    <button type="button" class="btn btn-outline-primary" (click)="recargar()">Reintentar</button>
+  }
+  @case ('listo') {
+    @let resultado = estado();
+    @if (resultado.tipo === 'listo') {
+      @if (resultado.cuotas.length === 0) {
+        <p>No hay cuotas pendientes para el periodo seleccionado.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <caption class="caption-top">
+              Cuotas pendientes de
+              {{
+                periodo().mes
+              }}/{{
+                periodo().anio
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Socio</th>
+                <th scope="col">DNI</th>
+                <th scope="col">Importe</th>
+                <th scope="col">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cuota of resultado.cuotas; track cuota.idCuota) {
+                <tr>
+                  <th scope="row">{{ cuota.nombre }} {{ cuota.apellidos }}</th>
+                  <td>{{ cuota.dni }}</td>
+                  <td>{{ cuota.importe | currency: 'EUR' }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm"
+                      [disabled]="cobroEnCurso() !== null"
+                      [attr.aria-label]="'Cobrar cuota de ' + cuota.nombre + ' ' + cuota.apellidos"
+                      (click)="cobrar(cuota)"
+                    >
+                      {{ cobroEnCurso() === cuota.idCuota ? 'Cobrando…' : 'Cobrar' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+}
