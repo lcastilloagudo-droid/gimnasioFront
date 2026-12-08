@@ -1,0 +1,69 @@
+<h1>Informe de ingresos</h1>
+<form
+  class="d-flex flex-wrap gap-3 align-items-start mb-4"
+  (submit)="$event.preventDefault(); buscar()"
+>
+  <div>
+    <label for="ingresos-anio" class="form-label">Año</label>
+    <input
+      id="ingresos-anio"
+      type="number"
+      min="2000"
+      max="2100"
+      class="form-control"
+      [formControl]="anio"
+      [class.is-invalid]="anio.touched && anio.invalid"
+    />
+    @if (anio.touched && anio.invalid) {
+      <div class="invalid-feedback">Introduce un año entero entre 2000 y 2100.</div>
+    }
+  </div>
+  <div class="pt-sm-4">
+    <button type="submit" class="btn btn-primary">Consultar ingresos</button>
+  </div>
+</form>
+
+@let informe = estado();
+@switch (informe.tipo) {
+  @case ('cargando') {
+    <p role="status">Cargando el informe…</p>
+  }
+  @case ('error') {
+    <p class="alert alert-danger" role="alert">{{ informe.mensaje }}</p>
+    <button class="btn btn-outline-primary" type="button" (click)="cargar(informe.anio)">
+      Reintentar
+    </button>
+  }
+  @case ('listo') {
+    @if (informe.filas.length === 0) {
+      <p>No hay cuotas cobradas en {{ informe.anio }}.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <caption class="caption-top">
+            Cuotas cobradas por mes y plan en
+            {{
+              informe.anio
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Mes de cobro</th>
+              <th scope="col">Plan de la cuota</th>
+              <th scope="col" class="text-end">Ingresos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of informe.filas; track fila) {
+              <tr>
+                <th scope="row">{{ meses[fila.mes - 1] }}</th>
+                <td>{{ fila.nombrePlan ?? 'Sin plan' }}</td>
+                <td class="text-end">{{ fila.total | currency: 'EUR' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}

@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { PaginaSocios, Socio } from '../../models/socio';
 import { AuthService } from '../../services/auth.service';
@@ -41,6 +41,10 @@ export class SociosPage {
   protected readonly codigo = signal<{ valor: string; minutos: number } | null>(null);
   protected readonly errorCodigo = signal('');
   protected readonly avisoCopia = signal('');
+  protected readonly administrarEstado =
+    inject(ActivatedRoute).snapshot.data['administrarEstado'] === true;
+  protected readonly cambiandoEstado = signal(false);
+  protected readonly avisoEstado = signal<{ error: boolean; texto: string } | null>(null);
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.caducidad));
@@ -63,15 +67,60 @@ export class SociosPage {
   }
 
   protected buscar(texto: string): void {
+    if (this.cambiandoEstado()) return;
     this.consulta = { texto: texto.trim(), page: 0 };
     this.cargarPagina(0);
   }
 
   protected cargarPagina(page = this.consulta.page): void {
-    if (this.emitiendo()) return;
+    if (this.emitiendo() || this.cambiandoEstado()) return;
     this.cerrarVinculacion();
+    this.avisoEstado.set(null);
     this.consulta = { ...this.consulta, page };
     this.consultas.next(this.consulta);
+  }
+
+  protected cambiarEstado(socio: Socio): void {
+    if (!this.administrarEstado || this.auth.sesion()?.rol !== 'ADMIN' || this.cambiandoEstado())
+      return;
+
+    this.avisoEstado.set(null);
+    this.cambiandoEstado.set(true);
+    this.servicio
+      .cambiarEstado(socio.id, !socio.activo)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.cambiandoEstado.set(false)),
+      )
+      .subscribe({
+        next: (actualizado) => {
+          this.estado.update((resultado) =>
+            resultado.tipo === 'listo'
+              ? {
+                  ...resultado,
+                  pagina: {
+                    ...resultado.pagina,
+                    content: resultado.pagina.content.map((fila) =>
+                      fila.id === actualizado.id ? actualizado : fila,
+                    ),
+                  },
+                }
+              : resultado,
+          );
+          this.avisoEstado.set({
+            error: false,
+            texto: `${actualizado.nombre} ${actualizado.apellidos}: ${actualizado.activo ? 'activo' : 'inactivo'}.`,
+          });
+        },
+        error: (error: unknown) => {
+          const detalle = error instanceof HttpErrorResponse ? error.error?.detail : null;
+          this.avisoEstado.set({
+            error: true,
+            texto:
+              typeof detalle === 'string' ? detalle : 'No se pudo cambiar el estado del socio.',
+          });
+        },
+      });
   }
 
   protected seleccionar(socio: Socio): void {

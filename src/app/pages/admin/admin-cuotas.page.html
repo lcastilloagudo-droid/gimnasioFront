@@ -1,0 +1,66 @@
+<h1>Generar cuotas mensuales</h1>
+<form [formGroup]="formulario" (ngSubmit)="preparar()" class="mb-4">
+  <fieldset
+    class="d-flex flex-wrap gap-3 align-items-start"
+    [disabled]="generando() || confirmarPeriodo() !== null"
+  >
+    <legend class="visually-hidden">Periodo para generar las cuotas</legend>
+    <div>
+      <label for="generacion-mes" class="form-label">Mes</label>
+      <select id="generacion-mes" class="form-select" formControlName="mes">
+        @for (mes of meses; track mes; let i = $index) {
+          <option [ngValue]="i + 1">{{ mes }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="generacion-anio" class="form-label">Año</label>
+      <input
+        id="generacion-anio"
+        type="number"
+        min="2000"
+        max="2100"
+        class="form-control"
+        formControlName="anio"
+        [class.is-invalid]="formulario.controls.anio.touched && formulario.controls.anio.invalid"
+      />
+      @if (formulario.controls.anio.touched && formulario.controls.anio.invalid) {
+        <div class="invalid-feedback">Introduce un año entero entre 2000 y 2100.</div>
+      }
+    </div>
+    <div class="pt-sm-4">
+      <button class="btn btn-primary" type="submit">Generar cuotas</button>
+    </div>
+  </fieldset>
+</form>
+
+@if (confirmarPeriodo(); as periodo) {
+  <section class="alert alert-warning" aria-labelledby="confirmar-generacion">
+    <h2 id="confirmar-generacion" class="h5">
+      Confirmar generación · {{ meses[periodo.mes - 1] }} de {{ periodo.anio }}
+    </h2>
+    <p>La operación puede desactivar socios con dos o más cuotas pendientes de otros periodos.</p>
+    <button class="btn btn-warning me-2" type="button" (click)="generar()">
+      Confirmar generación
+    </button>
+    <button class="btn btn-outline-secondary" type="button" (click)="confirmarPeriodo.set(null)">
+      Cancelar
+    </button>
+  </section>
+}
+
+@if (generando()) {
+  <p role="status">Generando cuotas…</p>
+}
+@if (resultado(); as datos) {
+  <div class="alert alert-success" role="status">
+    <p class="mb-1">Generación de {{ meses[datos.mes - 1] }} de {{ datos.anio }} completada.</p>
+    <p class="mb-0">
+      Cuotas creadas: {{ datos.cuotasCreadas }}. Socios desactivados:
+      {{ datos.sociosDesactivados }}.
+    </p>
+  </div>
+}
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}

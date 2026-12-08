@@ -35,3 +35,8 @@ export interface SocioMoroso {
 export interface PagoCuotaRequest {
   idCuota: number;
 }
+
+export interface GeneracionCuotasResponse {
+  cuotasCreadas: number;
+  sociosDesactivados: number;
+}

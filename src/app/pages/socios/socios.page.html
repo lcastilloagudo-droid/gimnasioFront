@@ -1,9 +1,11 @@
 <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
-  <h1 class="mb-0">Socios</h1>
-  <a class="btn btn-primary" routerLink="/socios/nuevo">Dar de alta</a>
+  <h1 class="mb-0">{{ administrarEstado ? 'Estado de los socios' : 'Socios' }}</h1>
+  @if (!administrarEstado) {
+    <a class="btn btn-primary" routerLink="/socios/nuevo">Dar de alta</a>
+  }
 </div>
 <form class="mb-4" (submit)="$event.preventDefault(); buscar(texto.value)">
-  <fieldset [disabled]="emitiendo()">
+  <fieldset [disabled]="emitiendo() || cambiandoEstado()">
     <label for="buscar-socio" class="form-label">Nombre o DNI</label>
     <div class="d-flex flex-wrap gap-2">
       <input #texto id="buscar-socio" class="form-control w-auto" type="search" />
@@ -11,6 +13,12 @@
     </div>
   </fieldset>
 </form>
+
+@if (avisoEstado(); as aviso) {
+  <p class="alert" [class]="aviso.error ? 'alert-danger' : 'alert-success'" role="status">
+    {{ aviso.texto }}
+  </p>
+}
 
 @if (seleccionado(); as socio) {
   <section
@@ -85,21 +93,32 @@
                 {{ socio.activo ? 'Activo' : 'Inactivo' }}
               </p>
             </div>
-            <a
-              class="btn btn-outline-primary btn-sm mt-2 mt-md-0"
-              [routerLink]="['/socios', socio.id, 'editar']"
-              [attr.aria-label]="'Editar a ' + socio.nombre + ' ' + socio.apellidos"
-              >Editar</a
-            >
-            <button
-              type="button"
-              class="btn btn-outline-secondary btn-sm mt-2 mt-md-0"
-              [disabled]="emitiendo()"
-              [attr.aria-label]="'Vincular cuenta de ' + socio.nombre + ' ' + socio.apellidos"
-              (click)="seleccionar(socio)"
-            >
-              Vincular cuenta
-            </button>
+            @if (administrarEstado) {
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm mt-2 mt-md-0"
+                [disabled]="cambiandoEstado()"
+                (click)="cambiarEstado(socio)"
+              >
+                {{ socio.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            } @else {
+              <a
+                class="btn btn-outline-primary btn-sm mt-2 mt-md-0"
+                [routerLink]="['/socios', socio.id, 'editar']"
+                [attr.aria-label]="'Editar a ' + socio.nombre + ' ' + socio.apellidos"
+                >Editar</a
+              >
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm mt-2 mt-md-0"
+                [disabled]="emitiendo()"
+                [attr.aria-label]="'Vincular cuenta de ' + socio.nombre + ' ' + socio.apellidos"
+                (click)="seleccionar(socio)"
+              >
+                Vincular cuenta
+              </button>
+            }
           </li>
         }
       </ul>
@@ -108,7 +127,7 @@
           <button
             class="btn btn-outline-secondary btn-sm"
             type="button"
-            [disabled]="pagina.number === 0 || emitiendo()"
+            [disabled]="pagina.number === 0 || emitiendo() || cambiandoEstado()"
             (click)="cargarPagina(pagina.number - 1)"
           >
             Anterior
@@ -117,7 +136,7 @@
           <button
             class="btn btn-outline-secondary btn-sm"
             type="button"
-            [disabled]="pagina.number + 1 >= pagina.totalPages || emitiendo()"
+            [disabled]="pagina.number + 1 >= pagina.totalPages || emitiendo() || cambiandoEstado()"
             (click)="cargarPagina(pagina.number + 1)"
           >
             Siguiente

@@ -46,6 +46,30 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/mis-cuotas/mis-cuotas.page').then((m) => m.MisCuotasPage),
   },
   {
+    path: 'admin',
+    canActivate: [permitirRoles('ADMIN')],
+    canActivateChild: [permitirRoles('ADMIN')],
+    loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'socios' },
+      {
+        path: 'socios',
+        data: { administrarEstado: true },
+        loadComponent: () => import('./pages/socios/socios.page').then((m) => m.SociosPage),
+      },
+      {
+        path: 'cuotas',
+        loadComponent: () =>
+          import('./pages/admin/admin-cuotas.page').then((m) => m.AdminCuotasPage),
+      },
+      {
+        path: 'ingresos',
+        loadComponent: () =>
+          import('./pages/admin/admin-ingresos.page').then((m) => m.AdminIngresosPage),
+      },
+    ],
+  },
+  {
     path: 'socios/nuevo',
     canActivate: [permitirRoles('ADMIN', 'RECEPCION')],
     loadComponent: () => import('./pages/socio-alta/socio-alta.page').then((m) => m.SocioAltaPage),

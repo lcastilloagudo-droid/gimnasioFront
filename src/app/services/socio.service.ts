@@ -35,4 +35,8 @@ export class SocioService {
   emitirCodigo(idSocio: number) {
     return this.http.post<VinculacionResponse>(`${this.url}/${idSocio}/vinculacion`, null);
   }
+
+  cambiarEstado(idSocio: number, activo: boolean) {
+    return this.http.patch<Socio>(`${this.url}/${idSocio}/estado`, { activo });
+  }
 }
