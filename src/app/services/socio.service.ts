@@ -4,6 +4,7 @@ import { environment } from '../../environments/environment';
 import {
   ActualizarSocioRequest,
   AltaSocioRequest,
+  FiltrosSocios,
   PaginaSocios,
   Socio,
   VinculacionResponse,
@@ -14,9 +15,17 @@ export class SocioService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiBaseUrl}/socios`;
 
-  listar(texto: string, page: number) {
+  listar(filtros: FiltrosSocios, page: number) {
     return this.http.get<PaginaSocios>(this.url, {
-      params: { page, size: 10, ...(texto ? { texto } : {}) },
+      params: {
+        page,
+        size: 10,
+        ...(filtros.texto ? { texto: filtros.texto } : {}),
+        ...(filtros.activo !== undefined ? { activo: filtros.activo } : {}),
+        ...(filtros.idPlan !== undefined ? { idPlan: filtros.idPlan } : {}),
+        ...(filtros.fechaAltaDesde ? { fechaAltaDesde: filtros.fechaAltaDesde } : {}),
+        ...(filtros.fechaAltaHasta ? { fechaAltaHasta: filtros.fechaAltaHasta } : {}),
+      },
     });
   }
 

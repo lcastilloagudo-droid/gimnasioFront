@@ -4,12 +4,71 @@
     <a class="btn btn-primary" routerLink="/socios/nuevo">Dar de alta</a>
   }
 </div>
-<form class="mb-4" (submit)="$event.preventDefault(); buscar(texto.value)">
-  <fieldset [disabled]="emitiendo() || cambiandoEstado()">
-    <label for="buscar-socio" class="form-label">Nombre o DNI</label>
-    <div class="d-flex flex-wrap gap-2">
-      <input #texto id="buscar-socio" class="form-control w-auto" type="search" />
+<form
+  class="mb-4"
+  (submit)="
+    $event.preventDefault(); buscar(texto.value, activo.value, plan.value, desde.value, hasta.value)
+  "
+  (reset)="buscar('', '', '', '', '')"
+>
+  <fieldset class="row g-3" [disabled]="emitiendo() || cambiandoEstado()">
+    <legend class="visually-hidden">Filtros de socios</legend>
+    <div class="col-12 col-md-4">
+      <label for="buscar-socio" class="form-label">Nombre o DNI</label>
+      <input #texto id="buscar-socio" class="form-control" type="search" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="estado-socio" class="form-label">Estado</label>
+      <select #activo id="estado-socio" class="form-select">
+        <option value="">Todos</option>
+        <option value="true">Activos</option>
+        <option value="false">Inactivos</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="plan-socio" class="form-label">Plan</label>
+      @let catalogo = estadoPlanes();
+      <select #plan id="plan-socio" class="form-select" [disabled]="catalogo.tipo !== 'listo'">
+        <option value="">Todos</option>
+        @if (catalogo.tipo === 'listo') {
+          @for (opcion of catalogo.planes; track opcion.id) {
+            <option [value]="opcion.id">{{ opcion.nombre }}</option>
+          }
+        }
+      </select>
+      @if (catalogo.tipo === 'cargando') {
+        <span class="form-text" role="status">Cargando planes…</span>
+      }
+      @if (catalogo.tipo === 'error') {
+        <p class="form-text mb-1">No se pudieron cargar los planes.</p>
+        <button class="btn btn-link btn-sm p-0" type="button" (click)="cargarPlanes()">
+          Reintentar
+        </button>
+      }
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="alta-desde" class="form-label">Alta desde</label>
+      <input
+        #desde
+        id="alta-desde"
+        class="form-control"
+        type="date"
+        [attr.aria-invalid]="errorFechas() ? 'true' : null"
+        [attr.aria-describedby]="errorFechas() ? 'error-fechas-alta' : null"
+      />
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="alta-hasta" class="form-label">Alta hasta</label>
+      <input #hasta id="alta-hasta" class="form-control" type="date" />
+    </div>
+    @if (errorFechas()) {
+      <p class="col-12 text-danger mb-0" id="error-fechas-alta" role="alert">
+        La fecha de alta inicial no puede ser posterior a la final.
+      </p>
+    }
+    <div class="col-12 d-flex flex-wrap gap-2">
       <button class="btn btn-primary" type="submit">Buscar</button>
+      <button class="btn btn-outline-secondary" type="reset">Limpiar filtros</button>
     </div>
   </fieldset>
 </form>

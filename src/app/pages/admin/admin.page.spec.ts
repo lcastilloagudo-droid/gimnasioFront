@@ -46,6 +46,7 @@ describe('Administración', () => {
 
   it('cambia el estado y actualiza la fila con la respuesta del servidor', async () => {
     const harness = await RouterTestingHarness.create('/admin/socios');
+    http.expectOne(`${api}/planes`).flush([]);
     const socio = { id: 12, nombre: 'Nuria', apellidos: 'Castro', dni: '00000009D', activo: true };
     http.expectOne(`${api}/socios?page=0&size=10`).flush({
       content: [socio],

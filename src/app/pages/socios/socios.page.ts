@@ -13,11 +13,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
-import { PaginaSocios, Socio } from '../../models/socio';
+import { Plan } from '../../models/plan';
+import { FiltrosSocios, PaginaSocios, Socio } from '../../models/socio';
 import { AuthService } from '../../services/auth.service';
+import { PlanService } from '../../services/plan.service';
 import { SocioService } from '../../services/socio.service';
 
-type Consulta = { texto: string; page: number };
+type Consulta = { filtros: FiltrosSocios; page: number };
+type EstadoPlanes = { tipo: 'cargando' | 'error' } | { tipo: 'listo'; planes: Plan[] };
 type EstadoSocios =
   { tipo: 'cargando' } | { tipo: 'error' } | { tipo: 'listo'; pagina: PaginaSocios };
 
@@ -27,15 +30,18 @@ type EstadoSocios =
 })
 export class SociosPage {
   private readonly servicio = inject(SocioService);
+  private readonly planService = inject(PlanService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panelVinculacion');
   private readonly consultas = new Subject<Consulta>();
-  private consulta: Consulta = { texto: '', page: 0 };
+  private consulta: Consulta = { filtros: {}, page: 0 };
   private caducidad?: ReturnType<typeof setTimeout>;
   protected readonly estado = signal<EstadoSocios>({ tipo: 'cargando' });
+  protected readonly estadoPlanes = signal<EstadoPlanes>({ tipo: 'cargando' });
+  protected readonly errorFechas = signal(false);
   protected readonly seleccionado = signal<Socio | null>(null);
   protected readonly emitiendo = signal(false);
   protected readonly codigo = signal<{ valor: string; minutos: number } | null>(null);
@@ -54,9 +60,9 @@ export class SociosPage {
     this.consultas
       .pipe(
         startWith(this.consulta),
-        switchMap(({ texto, page }) => {
+        switchMap(({ filtros, page }) => {
           this.estado.set({ tipo: 'cargando' });
-          return this.servicio.listar(texto, page).pipe(
+          return this.servicio.listar(filtros, page).pipe(
             map((pagina): EstadoSocios => ({ tipo: 'listo', pagina })),
             catchError(() => of<EstadoSocios>({ tipo: 'error' })),
           );
@@ -64,11 +70,42 @@ export class SociosPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((estado) => this.estado.set(estado));
+    this.cargarPlanes();
   }
 
-  protected buscar(texto: string): void {
-    if (this.cambiandoEstado()) return;
-    this.consulta = { texto: texto.trim(), page: 0 };
+  protected cargarPlanes(): void {
+    this.estadoPlanes.set({ tipo: 'cargando' });
+    this.planService
+      .listar()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (planes) => this.estadoPlanes.set({ tipo: 'listo', planes }),
+        error: () => this.estadoPlanes.set({ tipo: 'error' }),
+      });
+  }
+
+  protected buscar(
+    texto: string,
+    estado: string,
+    plan: string,
+    desde: string,
+    hasta: string,
+  ): void {
+    if (this.emitiendo() || this.cambiandoEstado()) return;
+    const rangoInvalido = !!desde && !!hasta && desde > hasta;
+    this.errorFechas.set(rangoInvalido);
+    if (rangoInvalido) return;
+
+    this.consulta = {
+      filtros: {
+        texto: texto.trim(),
+        activo: estado === '' ? undefined : estado === 'true',
+        idPlan: plan === '' ? undefined : Number(plan),
+        fechaAltaDesde: desde,
+        fechaAltaHasta: hasta,
+      },
+      page: 0,
+    };
     this.cargarPagina(0);
   }
 
@@ -94,19 +131,24 @@ export class SociosPage {
       )
       .subscribe({
         next: (actualizado) => {
-          this.estado.update((resultado) =>
-            resultado.tipo === 'listo'
-              ? {
-                  ...resultado,
-                  pagina: {
-                    ...resultado.pagina,
-                    content: resultado.pagina.content.map((fila) =>
-                      fila.id === actualizado.id ? actualizado : fila,
-                    ),
-                  },
-                }
-              : resultado,
-          );
+          if (this.consulta.filtros.activo !== undefined) {
+            this.consulta = { ...this.consulta, page: 0 };
+            this.consultas.next(this.consulta);
+          } else {
+            this.estado.update((resultado) =>
+              resultado.tipo === 'listo'
+                ? {
+                    ...resultado,
+                    pagina: {
+                      ...resultado.pagina,
+                      content: resultado.pagina.content.map((fila) =>
+                        fila.id === actualizado.id ? actualizado : fila,
+                      ),
+                    },
+                  }
+                : resultado,
+            );
+          }
           this.avisoEstado.set({
             error: false,
             texto: `${actualizado.nombre} ${actualizado.apellidos}: ${actualizado.activo ? 'activo' : 'inactivo'}.`,

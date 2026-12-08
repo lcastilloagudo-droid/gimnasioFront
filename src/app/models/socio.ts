@@ -20,6 +20,14 @@ export interface PaginaSocios {
   totalElements: number;
 }
 
+export interface FiltrosSocios {
+  texto?: string;
+  activo?: boolean;
+  idPlan?: number;
+  fechaAltaDesde?: string;
+  fechaAltaHasta?: string;
+}
+
 export interface VinculacionResponse {
   codigoVinculacion: string;
   expiraEnSegundos: number;
