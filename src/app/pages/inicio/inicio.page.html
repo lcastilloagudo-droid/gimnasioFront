@@ -1,0 +1,36 @@
+<div class="inicio">
+  <section class="entrada" aria-labelledby="titulo-inicio">
+    <div class="entrada__texto">
+      <h1 id="titulo-inicio">Entrena a<br />tu ritmo.</h1>
+      <p>Consulta los planes de FitZone y encuentra tu próxima actividad.</p>
+      <a class="accion" routerLink="/planes"
+        >Ver planes <span class="flecha flecha--recta" aria-hidden="true"></span
+      ></a>
+    </div>
+    <div class="entrada__foto" aria-hidden="true"></div>
+  </section>
+  <nav class="atajos" aria-label="Explorar FitZone">
+    <a class="atajo" routerLink="/actividades">
+      <span><strong>Actividades</strong>Consulta los horarios y las plazas libres.</span>
+      <span class="flecha" aria-hidden="true"></span>
+    </a>
+    @if (sesion(); as cuenta) {
+      @if (cuenta.rol === 'SOCIO') {
+        <a class="atajo" routerLink="/mi-ficha">
+          <span><strong>Mi ficha</strong>Consulta tu plan y tus datos.</span>
+          <span class="flecha" aria-hidden="true"></span>
+        </a>
+      } @else {
+        <a class="atajo" routerLink="/torno">
+          <span><strong>Terminal del torno</strong>Registra accesos y consulta el aforo.</span>
+          <span class="flecha" aria-hidden="true"></span>
+        </a>
+      }
+    } @else {
+      <a class="atajo" routerLink="/login">
+        <span><strong>Iniciar sesión</strong>Accede a tu cuenta de FitZone.</span>
+        <span class="flecha" aria-hidden="true"></span>
+      </a>
+    }
+  </nav>
+</div>
