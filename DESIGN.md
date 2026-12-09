@@ -1,6 +1,6 @@
-# Portada de FitZone
+# Diseño de FitZone
 
-Estas decisiones se aplican a la portada y a la barra superior compartida. El contenido de las pantallas internas mantiene sus estilos de Bootstrap.
+Inicio, Planes y Actividades comparten el fondo verde casi negro `#0c140e`. Aplica el mismo fondo a las páginas nuevas o que se adapten a este diseño añadiendo la clase `fondo-oscuro` a su contenedor principal o al host del componente. Sobre superficies oscuras, usa texto claro y reserva el verde lima para titulares, enlaces y acciones destacadas.
 
 ## Dirección
 

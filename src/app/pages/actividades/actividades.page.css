@@ -2,17 +2,18 @@
   --tinta: #17251a;
   --verde: #a7e849;
   --papel: #eef8e8;
-  --borde: #ccd9c9;
+  --borde: #435b48;
   --titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --margen: clamp(1.25rem, 4vw, 3.5rem);
   display: block;
-  color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .agenda-cabecera {
   padding: clamp(2rem, 5vw, 4.5rem) var(--margen);
-  background: var(--tinta);
-  color: var(--verde);
+  background: var(--verde);
+  color: var(--tinta);
 }
 
 .agenda-cabecera h1,
@@ -36,6 +37,7 @@
   gap: 0.75rem;
   padding: 1.25rem var(--margen);
   background: var(--papel);
+  color: var(--tinta);
 }
 
 .filtro__fecha {
@@ -72,8 +74,12 @@
 }
 
 :where(input, button, a):focus-visible {
-  outline: 2px solid #315d3b;
+  outline: 2px solid var(--verde);
   outline-offset: 3px;
+}
+
+.filtro :focus-visible {
+  outline-color: #315d3b;
 }
 
 .agenda-mensaje {
@@ -82,7 +88,7 @@
 }
 
 .agenda-mensaje a {
-  color: #295637;
+  color: var(--verde);
   font-weight: 700;
   text-underline-offset: 0.2em;
 }
@@ -129,7 +135,7 @@
 
 .actividad__monitor {
   margin: 0;
-  color: #465e4a;
+  color: #bacfbb;
 }
 
 .actividad__disponibilidad {
@@ -140,11 +146,11 @@
 }
 
 .actividad__estado {
-  color: #465e4a;
+  color: #bacfbb;
 }
 
 .actividad__estado--confirmada {
-  color: #295637;
+  color: var(--verde);
   font-weight: 700;
 }
 

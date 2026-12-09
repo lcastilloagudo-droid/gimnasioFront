@@ -32,6 +32,7 @@ function ahoraEnMadrid(): string {
   imports: [RouterLink],
   templateUrl: './actividades.page.html',
   styleUrl: './actividades.page.css',
+  host: { class: 'fondo-oscuro' },
 })
 export class ActividadesPage {
   private readonly servicio = inject(ActividadService);
