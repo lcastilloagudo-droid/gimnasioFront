@@ -1,21 +1,16 @@
-<h1 class="mb-4">Actividades</h1>
-<form class="mb-4" (submit)="$event.preventDefault(); consultar(dia.value)">
-  <label for="dia-actividades" class="form-label">Fecha</label>
-  <div class="d-flex flex-wrap gap-2">
-    <input
-      #dia
-      id="dia-actividades"
-      class="form-control w-auto"
-      type="date"
-      [value]="fecha()"
-      required
-    />
-    <button class="btn btn-outline-primary" type="submit">Ver actividades</button>
+<header class="agenda-cabecera">
+  <h1>Actividades</h1>
+</header>
+<form class="filtro" (submit)="$event.preventDefault(); consultar(dia.value)">
+  <div class="filtro__fecha">
+    <label for="dia-actividades">Fecha</label>
+    <input #dia id="dia-actividades" type="date" [value]="fecha()" required />
   </div>
+  <button class="agenda-boton" type="submit">Ver actividades</button>
 </form>
 
 @if (aviso(); as mensaje) {
-  <p class="alert" [class]="mensaje.error ? 'alert-danger' : 'alert-success'" role="status">
+  <p class="alert agenda-aviso" [class]="mensaje.error ? 'alert-danger' : 'alert-success'" role="status">
     {{ mensaje.texto }}
   </p>
 }
@@ -23,36 +18,36 @@
 @let agenda = estado();
 @switch (agenda.tipo) {
   @case ('cargando') {
-    <p role="status">Cargando actividades…</p>
+    <p class="agenda-mensaje" role="status">Cargando actividades…</p>
   }
   @case ('error') {
-    <p class="alert alert-danger" role="alert">No se han podido cargar las actividades.</p>
-    <button class="btn btn-outline-secondary" type="button" (click)="consultar(fecha())">
+    <p class="alert alert-danger agenda-aviso" role="alert">No se han podido cargar las actividades.</p>
+    <button class="agenda-boton" type="button" (click)="consultar(fecha())">
       Reintentar
     </button>
   }
   @case ('listo') {
     @if (agenda.actividades.length && !rol()) {
-      <p><a routerLink="/login">Inicia sesión</a> con tu cuenta de socio para reservar.</p>
+      <p class="agenda-mensaje"><a routerLink="/login">Inicia sesión</a> con tu cuenta de socio para reservar.</p>
     }
-    <ul class="list-unstyled">
+    <ul class="agenda-lista">
       @for (actividad of agenda.actividades; track actividad.id) {
-        <li class="d-md-flex align-items-center gap-4 py-3 border-top">
-          <time class="d-inline-block fw-semibold" [attr.datetime]="actividad.fechaHora">
+        <li class="actividad">
+          <time class="actividad__hora" [attr.datetime]="actividad.fechaHora">
             {{ actividad.fechaHora.slice(11, 16) }}
           </time>
-          <div class="flex-grow-1">
-            <h2 class="h5 mb-1">{{ actividad.nombre }}</h2>
-            <p class="mb-1">{{ actividad.sala }} · {{ actividad.duracion }} min</p>
-            <p class="text-body-secondary mb-0">{{ actividad.monitor }}</p>
+          <div class="actividad__datos">
+            <h2 class="actividad__nombre">{{ actividad.nombre }}</h2>
+            <p class="actividad__detalle">{{ actividad.sala }} · {{ actividad.duracion }} min</p>
+            <p class="actividad__monitor">{{ actividad.monitor }}</p>
           </div>
-          <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mt-md-0">
+          <div class="actividad__disponibilidad">
             @if (yaEmpezo(actividad)) {
-              <span class="text-body-secondary">Actividad iniciada</span>
+              <span class="actividad__estado">Actividad iniciada</span>
             } @else if (reservadas().has(actividad.id)) {
-              <span class="text-success fw-semibold">Reserva confirmada</span>
+              <span class="actividad__estado actividad__estado--confirmada">Reserva confirmada</span>
             } @else if (actividad.plazasLibres === 0) {
-              <span class="text-body-secondary">Sin plazas</span>
+              <span class="actividad__estado">Sin plazas</span>
             } @else {
               <span>
                 {{ actividad.plazasLibres }}
@@ -60,7 +55,7 @@
               </span>
               @if (rol() === 'SOCIO') {
                 <button
-                  class="btn btn-primary btn-sm"
+                  class="agenda-boton"
                   type="button"
                   [disabled]="enviando() !== null"
                   (click)="reservar(actividad)"
@@ -72,7 +67,7 @@
           </div>
         </li>
       } @empty {
-        <li class="py-3 border-top">No hay actividades programadas para esta fecha.</li>
+        <li class="agenda-mensaje">No hay actividades programadas para esta fecha.</li>
       }
     </ul>
   }

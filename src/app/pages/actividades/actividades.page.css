@@ -1,0 +1,161 @@
+:host {
+  --tinta: #17251a;
+  --verde: #a7e849;
+  --papel: #eef8e8;
+  --borde: #ccd9c9;
+  --titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --margen: clamp(1.25rem, 4vw, 3.5rem);
+  display: block;
+  color: var(--tinta);
+}
+
+.agenda-cabecera {
+  padding: clamp(2rem, 5vw, 4.5rem) var(--margen);
+  background: var(--tinta);
+  color: var(--verde);
+}
+
+.agenda-cabecera h1,
+.actividad__nombre,
+.actividad__hora {
+  margin: 0;
+  font-family: var(--titular);
+  font-weight: 700;
+}
+
+.agenda-cabecera h1 {
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1.25rem var(--margen);
+  background: var(--papel);
+}
+
+.filtro__fecha {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.filtro input,
+.agenda-boton {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  color: var(--tinta);
+}
+
+.filtro input {
+  border: 1px solid #6b816e;
+  background: white;
+}
+
+.agenda-boton {
+  border: 1px solid transparent;
+  background: var(--verde);
+  font-weight: 700;
+}
+
+.agenda-boton:hover:not(:disabled) {
+  background: #bbed71;
+}
+
+.agenda-boton:disabled {
+  background: #e0eadc;
+  cursor: wait;
+}
+
+:where(input, button, a):focus-visible {
+  outline: 2px solid #315d3b;
+  outline-offset: 3px;
+}
+
+.agenda-mensaje {
+  margin: 0;
+  padding: 1rem var(--margen);
+}
+
+.agenda-mensaje a {
+  color: #295637;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.agenda-aviso {
+  margin: 1rem 0;
+}
+
+.agenda-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-lista > li {
+  border-top: 1px solid var(--borde);
+}
+
+.actividad {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 1rem var(--margen);
+}
+
+.actividad__hora,
+.actividad__nombre {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  line-height: 1;
+}
+
+.actividad__hora {
+  font-variant-numeric: tabular-nums;
+}
+
+.actividad__datos {
+  overflow-wrap: anywhere;
+}
+
+.actividad__detalle {
+  margin: 0.4rem 0 0;
+}
+
+.actividad__monitor {
+  margin: 0;
+  color: #465e4a;
+}
+
+.actividad__disponibilidad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.actividad__estado {
+  color: #465e4a;
+}
+
+.actividad__estado--confirmada {
+  color: #295637;
+  font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+  .actividad {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0.75rem;
+  }
+
+  .actividad__disponibilidad {
+    grid-column: 2;
+  }
+}

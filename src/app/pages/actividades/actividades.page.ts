@@ -31,6 +31,7 @@ function ahoraEnMadrid(): string {
 @Component({
   imports: [RouterLink],
   templateUrl: './actividades.page.html',
+  styleUrl: './actividades.page.css',
 })
 export class ActividadesPage {
   private readonly servicio = inject(ActividadService);
