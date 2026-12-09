@@ -3,3 +3,52 @@
 body {
   background-color: #CFD9CE;
 }
+
+:root {
+  --fitzone-tinta: #17251a;
+  --fitzone-lima: #a7e849;
+  --fitzone-verde: #315d3b;
+  --bs-link-color: #254a2e;
+  --bs-link-color-rgb: 37, 74, 46;
+  --bs-link-hover-color: var(--fitzone-tinta);
+  --bs-link-hover-color-rgb: 23, 37, 26;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--fitzone-tinta);
+  --bs-btn-bg: var(--fitzone-lima);
+  --bs-btn-border-color: var(--fitzone-verde);
+  --bs-btn-hover-color: var(--fitzone-tinta);
+  --bs-btn-hover-bg: #bbed71;
+  --bs-btn-hover-border-color: var(--fitzone-verde);
+  --bs-btn-active-color: var(--fitzone-tinta);
+  --bs-btn-active-bg: #94d43c;
+  --bs-btn-active-border-color: var(--fitzone-verde);
+  --bs-btn-disabled-color: var(--fitzone-tinta);
+  --bs-btn-disabled-bg: #e0eadc;
+  --bs-btn-disabled-border-color: #6b816e;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--fitzone-tinta);
+  --bs-btn-border-color: var(--fitzone-verde);
+  --bs-btn-hover-color: #eef8e8;
+  --bs-btn-hover-bg: var(--fitzone-verde);
+  --bs-btn-hover-border-color: var(--fitzone-verde);
+  --bs-btn-active-color: #eef8e8;
+  --bs-btn-active-bg: var(--fitzone-tinta);
+  --bs-btn-active-border-color: var(--fitzone-tinta);
+  --bs-btn-disabled-color: var(--fitzone-tinta);
+  --bs-btn-disabled-border-color: var(--fitzone-verde);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-color: #eef8e8;
+  --bs-nav-pills-link-active-bg: var(--fitzone-tinta);
+}
+
+:is(.btn-primary, .btn-outline-primary, .btn-link, .nav-link):focus-visible {
+  outline: 2px solid var(--fitzone-verde);
+  outline-offset: 3px;
+  box-shadow: none;
+}
