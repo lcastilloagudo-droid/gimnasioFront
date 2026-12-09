@@ -1,6 +1,6 @@
 # Diseño de FitZone
 
-Inicio, Planes y Actividades comparten el fondo verde casi negro `#0c140e`. Aplica el mismo fondo a las páginas nuevas o que se adapten a este diseño añadiendo la clase `fondo-oscuro` a su contenedor principal o al host del componente. Sobre superficies oscuras, usa texto claro y reserva el verde lima para titulares, enlaces y acciones destacadas.
+El fondo general de FitZone es amarillo caqui `#f0e68c`. Se aplica desde la hoja de estilos global a todas las páginas, incluidas las nuevas. Sobre superficies oscuras, usa texto claro y reserva el verde lima para titulares, enlaces y acciones destacadas.
 
 ## Dirección
 

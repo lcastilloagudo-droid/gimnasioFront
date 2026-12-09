@@ -12,8 +12,7 @@
 
 .agenda-cabecera {
   padding: clamp(2rem, 5vw, 4.5rem) var(--margen);
-  background: var(--verde);
-  color: var(--tinta);
+  color: var(--verde);
 }
 
 .agenda-cabecera h1,
