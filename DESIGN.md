@@ -1,6 +1,6 @@
 # Portada de FitZone
 
-Estas decisiones se aplican a la ruta de inicio. Las pantallas internas mantienen sus estilos de Bootstrap.
+Estas decisiones se aplican a la portada y a la barra superior compartida. El contenido de las pantallas internas mantiene sus estilos de Bootstrap.
 
 ## Dirección
 
@@ -13,3 +13,7 @@ Barlow Condensed 700 para titulares y la tipografía de sistema para el texto de
 ## Recursos
 
 Barlow Condensed se distribuye con su licencia OFL en la carpeta de la portada. La imagen de entrenamiento es ilustrativa, generada para FitZone. La referencia de color, tipografía y ritmo visual fue la página de Dreamfit Sevilla.
+
+## Navegación
+
+Barra en tinta oscura, marca en Barlow Condensed y verde para el acceso principal y la ruta activa. En pantallas estrechas los enlaces se agrupan bajo el botón Menú. El listado refleja los permisos de la sesión.

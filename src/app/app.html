@@ -1,31 +1,74 @@
-<header class="navbar bg-dark" data-bs-theme="dark">
-  <nav class="container" aria-label="Navegación principal">
-    <div class="d-flex align-items-center gap-2">
-      <a class="navbar-brand" routerLink="/">FitZone</a>
-      <a class="nav-link text-light" routerLink="/actividades">Actividades</a>
-    </div>
-    @if (auth.sesion(); as sesion) {
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        @if (sesion.rol === 'ADMIN' || sesion.rol === 'RECEPCION') {
-          <a class="nav-link text-light" routerLink="/torno">Torno</a>
-          <a class="nav-link text-light" routerLink="/socios">Socios</a>
-          <a class="nav-link text-light" routerLink="/cuotas">Cuotas</a>
+<header class="cabecera">
+  <nav
+    class="cabecera__nav container"
+    aria-label="Navegación principal"
+    (keydown.escape)="cerrarMenu(interruptor)"
+  >
+    <a class="cabecera__marca" routerLink="/" (click)="menuAbierto.set(false)"
+      >Fit<span>Zone</span></a
+    >
+    <button
+      #interruptor
+      class="cabecera__menu"
+      type="button"
+      aria-controls="menu-principal"
+      [attr.aria-expanded]="menuAbierto()"
+      (click)="menuAbierto.set(!menuAbierto())"
+    >
+      Menú
+    </button>
+    <div
+      id="menu-principal"
+      class="cabecera__panel"
+      [class.cabecera__panel--abierto]="menuAbierto()"
+    >
+      <div class="cabecera__enlaces">
+        <a routerLink="/planes" routerLinkActive="actual" ariaCurrentWhenActive="page">Planes</a>
+        <a routerLink="/actividades" routerLinkActive="actual" ariaCurrentWhenActive="page"
+          >Actividades</a
+        >
+        @if (auth.sesion(); as sesion) {
+          @if (sesion.rol === 'ADMIN' || sesion.rol === 'RECEPCION') {
+            <a routerLink="/torno" routerLinkActive="actual" ariaCurrentWhenActive="page">Torno</a>
+            <a routerLink="/socios" routerLinkActive="actual" ariaCurrentWhenActive="page"
+              >Socios</a
+            >
+            <a routerLink="/cuotas" routerLinkActive="actual" ariaCurrentWhenActive="page"
+              >Cuotas</a
+            >
+          }
+          @if (sesion.rol === 'SOCIO') {
+            <a routerLink="/mi-ficha" routerLinkActive="actual" ariaCurrentWhenActive="page"
+              >Mi ficha</a
+            >
+            <a routerLink="/mis-cuotas" routerLinkActive="actual" ariaCurrentWhenActive="page"
+              >Mis cuotas</a
+            >
+          }
+          @if (sesion.rol === 'ADMIN') {
+            <a routerLink="/admin" routerLinkActive="actual" ariaCurrentWhenActive="page"
+              >Administración</a
+            >
+          }
         }
-        @if (sesion.rol === 'SOCIO') {
-          <a class="nav-link text-light" routerLink="/mi-ficha">Mi ficha</a>
-          <a class="nav-link text-light" routerLink="/mis-cuotas">Mis cuotas</a>
-        }
-        @if (sesion.rol === 'ADMIN') {
-          <a class="nav-link text-light" routerLink="/admin">Administración</a>
-        }
-        <span class="navbar-text d-none d-sm-inline">{{ sesion.nomUsuario }}</span>
-        <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">
-          Cerrar sesión
-        </button>
       </div>
-    } @else {
-      <a class="btn btn-outline-light btn-sm" routerLink="/login">Iniciar sesión</a>
-    }
+      <div class="cabecera__cuenta">
+        @if (auth.sesion(); as sesion) {
+          <span class="cabecera__usuario" [title]="sesion.nomUsuario">{{ sesion.nomUsuario }}</span>
+          <button type="button" class="cabecera__salir" (click)="cerrarSesion()">
+            Cerrar sesión
+          </button>
+        } @else {
+          <a
+            class="cabecera__entrar"
+            routerLink="/login"
+            routerLinkActive="actual"
+            ariaCurrentWhenActive="page"
+            >Iniciar sesión</a
+          >
+        }
+      </div>
+    </div>
   </nav>
 </header>
 <main class="container py-4">
