@@ -1,7 +1,7 @@
 .inicio {
   --tinta: #17251a;
   --verde: #a7e849;
-  --papel: #f3f5eb;
+  --papel: #FFFFE0;
   color: var(--tinta);
 }
 
