@@ -1,28 +1,39 @@
-<h1 class="mb-4">Planes del gimnasio</h1>
-@let resultado = estado();
-@switch (resultado.tipo) {
-  @case ('cargando') {
-    <p role="status">Cargando planes…</p>
-  }
-  @case ('error') {
-    <div class="alert alert-danger" role="alert">No se han podido cargar los planes.</div>
-    <button class="btn btn-primary" type="button" (click)="cargar()">Reintentar</button>
-  }
-  @case ('listo') {
-    <ul class="row row-cols-1 row-cols-md-2 g-3 list-unstyled">
-      @for (plan of resultado.planes; track plan.id) {
-        <li class="col">
-          <article class="card h-100">
-            <div class="card-body">
-              <h2 class="h4">{{ plan.nombre }}</h2>
-              <p>{{ plan.tipo === 'BASICO' ? 'Básico' : 'Premium' }}</p>
-              <p class="mb-0">{{ plan.precioMensual | currency: 'EUR' }} al mes</p>
-            </div>
-          </article>
-        </li>
-      } @empty {
-        <li class="col">No hay planes disponibles.</li>
+<section class="planes" aria-labelledby="titulo-planes">
+  <header class="planes__cabecera">
+    <h1 id="titulo-planes">Planes del gimnasio</h1>
+    <p>Consulta el precio mensual de cada plan de FitZone.</p>
+  </header>
+
+  @let resultado = estado();
+  @switch (resultado.tipo) {
+    @case ('cargando') {
+      <p class="planes__estado" role="status">Cargando planes…</p>
+    }
+    @case ('error') {
+      <div class="planes__estado">
+        <p role="alert">No se han podido cargar los planes.</p>
+        <button class="planes__boton" type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    }
+    @case ('listo') {
+      @if (resultado.planes.length) {
+        <ul class="planes__lista">
+          @for (plan of resultado.planes; track plan.id) {
+            <li class="plan" [class.plan--premium]="plan.tipo === 'PREMIUM'">
+              <h2>{{ plan.nombre }}</h2>
+              @if (plan.nombre.toUpperCase() !== plan.tipo) {
+                <p class="plan__tipo">{{ plan.tipo === 'BASICO' ? 'Básico' : 'Premium' }}</p>
+              }
+              <p class="plan__precio">
+                <strong>{{ plan.precioMensual | currency: 'EUR' }}</strong>
+                <span>al mes</span>
+              </p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="planes__estado" role="status">No hay planes disponibles.</p>
       }
-    </ul>
+    }
   }
-}
+</section>
